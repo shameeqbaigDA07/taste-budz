@@ -531,9 +531,35 @@ ${o}`}async function Va(e){let a=[];try{a=(await S("GET","/api/drivers")).filter
 <script>
   // Register the app's service worker where the browser allows it (HTTPS or localhost).
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+    var __tbReloaded = false, __tbPending = false, __tbReg = null;
+    var __tbHad = !!navigator.serviceWorker.controller;
+    function __tbSafe() {
+      if (document.visibilityState === "hidden") return true;
+      if (document.querySelector('[role="dialog"]')) return false;
+      if (document.querySelector('#view-pos.on')) return false;
+      var t = document.activeElement && document.activeElement.tagName;
+      return !(t === "INPUT" || t === "TEXTAREA" || t === "SELECT");
+    }
+    function __tbApply() {
+      if (__tbReloaded || !__tbPending) return;
+      if (__tbSafe()) { __tbReloaded = true; window.location.reload(); }
+    }
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!__tbHad) { __tbHad = true; return; }
+      __tbPending = true; __tbApply();
     });
+    function __tbCheck() { if (__tbReg) { try { __tbReg.update(); } catch (e) {} } }
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        __tbReg = reg; __tbCheck(); setInterval(__tbCheck, 60000);
+      }).catch(function () {});
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") __tbCheck();
+      __tbApply();
+    });
+    document.addEventListener("click", function () { setTimeout(__tbApply, 60); }, true);
+    setInterval(__tbApply, 4000);
   }
 </script>
 </body>
