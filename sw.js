@@ -1,5 +1,5 @@
 // Taste Budz offline service worker (single-file build).
-const CACHE = "tastebudz-pwa-v111";
+const CACHE = "tastebudz-pwa-v112";
 const ASSETS = ["./", "./index.html", "./icon-192.png", "./icon-512.png"];
 const INDEX = new URL("./", self.location).href;
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
